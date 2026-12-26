@@ -1,0 +1,35 @@
+█ THRESHOLDS
+
+    checks
+    ✓ 'rate>0.99' rate=100.00%
+
+    http_req_duration
+    ✓ 'p(95)<1000' p(95)=8.33ms
+
+    http_req_failed
+    ✓ 'rate<0.01' rate=0.00%
+
+
+  █ TOTAL RESULTS
+
+    checks_total.......: 25546   141.882076/s
+    checks_succeeded...: 100.00% 25546 out of 25546
+    checks_failed......: 0.00%   0 out of 25546
+
+    ✓ valid 14-day response
+
+    HTTP
+    http_req_duration..............: avg=5.66ms  min=3.94ms  med=4.96ms  max=47.53ms p(90)=7.03ms  p(95)=8.33ms
+      { expected_response:true }...: avg=5.66ms  min=3.94ms  med=4.96ms  max=47.53ms p(90)=7.03ms  p(95)=8.33ms
+    http_req_failed................: 0.00%  0 out of 25546
+    http_reqs......................: 25546  141.882076/s
+
+    EXECUTION
+    iteration_duration.............: avg=56.36ms min=54.15ms med=55.71ms max=97.92ms p(90)=57.81ms p(95)=59.09ms
+    iterations.....................: 25546  141.882076/s
+    vus............................: 8      min=8          max=8
+    vus_max........................: 8      min=8          max=8
+
+    NETWORK
+    data_received..................: 952 MB 5.3 MB/s
+    data_sent......................: 2.0 MB 11 kB/s

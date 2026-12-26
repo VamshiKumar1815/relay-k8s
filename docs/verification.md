@@ -1,6 +1,23 @@
 # Evidence and reproducibility
 
-## What was measured
+## Kubernetes load and recovery
+
+[Interactive test results](https://vamshikumar1815.github.io/relay-k8s/evidence/) · [GitHub Actions run](https://github.com/VamshiKumar1815/relay-k8s/actions/runs/51920446486) · [Replica samples](evidence/hpa.csv) · [Raw k6 output](evidence/cluster-k6.txt)
+
+The workflow used its own ephemeral K3s cluster on a GitHub-hosted Ubuntu runner. The test Job sent eight virtual users to the internal NGINX Service for three minutes. The service forwarded requests to FastAPI and PostgreSQL. The ingress, read-only policy and monitoring targets passed separate checks before the Job started.
+
+| Observed signal | Result |
+| --- | --- |
+| Ready API pods | 2 → 6 → 2 |
+| First observed peak | 72 s after the first load-phase sample |
+| Return to baseline | 151 s after the first cooldown sample |
+| HTTP requests and failures | 25,546 requests, 0 failures |
+| Throughput | 141.88 requests/s |
+| Client-side p95 | 8.33 ms |
+
+Times are sampled approximately every ten seconds. Job startup and sampling intervals affect the elapsed times. A missing CPU cell means no utilization was reported for that observation. The [rendering script](evidence/timeline.py) draws the timeline from the CSV. Neither this test nor the local baseline measures an EC2 instance.
+
+## Local baseline
 
 The baseline was collected on 26 December 2026 with NGINX 1.26.3, one Uvicorn process, Python 3.12, PostgreSQL 16.2 and k6 1.4.2. NGINX connected to the API on loopback. The database contained labelled fixtures. Native processes shared one machine with the load generator. Connection reuse, available CPU, storage and network latency will affect other runs.
 
@@ -24,11 +41,13 @@ The [Prometheus query sample](evidence/local-prometheus.json) came from a second
 | Web | Chromium checks at 350, 390, 768 and 1440 pixels covered navigation, filtering, details, CSV download and the no-records state. Manual entry was checked on the live local stack. |
 | Metrics | Prometheus scraped the running API. Promtool accepted the scrape configuration and three alert rules, and the unavailable-target test passed. |
 | Deployment definitions | Docker Compose configuration, Kustomize rendering, Kubernetes schema checks, shell lint, workflow lint, HCL parsing and Terraform formatting were checked locally. |
-| Provider and runtime | Terraform downloaded the provider. The build workspace disallowed provider sockets and lacked a Docker daemon. Provider validation, mock plans and the ephemeral k3d test are in the delivery workflow. Consult its actual logs for those results. |
-| AWS and HPA | EC2 provisioning is opt-in. The scaling exercise creates its own evidence. No cloud or HPA performance is inferred from the local baseline. |
+| Provider and runtime | GitHub Actions passed Terraform validation, three mocked AWS plans, Docker Compose smoke checks, a K3s deployment, ingress checks and Prometheus target verification. |
+| AWS and HPA | The HPA result comes from a disposable K3s cluster in CI. AWS provisioning is a separate, opt-in operation. |
 
 ## Evidence to capture on a cluster
 
 Run **Relay delivery** manually on the default branch with **exercise_hpa** selected. The workflow saves the replica timeline, k6 log, HPA conditions and cluster diagnostics in an Actions artifact. Download it before retention expires. Compare the peak ready count with the starting and ending counts. Review deployment logs for failed rollouts and timeouts.
 
 The [dashboard](../k8s/monitoring/dashboard.json) visualizes application throughput, p95 latency, ready and desired replicas, server errors, CPU and process memory. CPU from the application process is a diagnostic signal. HPA consumes pod resource metrics from Metrics Server.
+
+To rebuild the published pages from the checked-in sample data, run `make preview` with the API Python dependencies installed, then run `python3 docs/evidence/timeline.py` to redraw the recorded timeline and restore the link to the report.

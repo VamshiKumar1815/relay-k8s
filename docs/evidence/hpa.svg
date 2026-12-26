@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="373" viewBox="0 0 1100 373" role="img" aria-label="Ready and desired API replicas sampled during a Kubernetes load test">
+<rect width="1100" height="373" fill="#f9faff" rx="14"/>
+<style>text{font:15px Arial,sans-serif;fill:#555f77}.heading{font:bold 24px Arial,sans-serif;fill:#151c35}.small{font:14px Arial,sans-serif}.tag{font:bold 14px Arial,sans-serif;letter-spacing:1.2px}</style>
+<text x="34" y="43" class="heading">API replicas during the k6 test</text>
+<line x1="772" y1="35" x2="807" y2="35" stroke="#6049db" stroke-width="4"/><text x="816" y="40">Ready</text>
+<line x1="904" y1="35" x2="939" y2="35" stroke="#088264" stroke-width="3" stroke-dasharray="6 4"/><text x="948" y="40">Desired</text>
+<text x="35" y="70">K3s on GitHub Actions  ·  2 baseline  →  6 peak  →  2 after recovery</text>
+<rect x="78.0" y="88" width="548.3" height="206" rx="4" fill="#eeebff"/>
+<text x="352.1" y="109" text-anchor="middle" class="tag">LOAD JOB</text>
+<text x="839.6" y="109" text-anchor="middle" class="tag">COOLDOWN</text>
+<text x="53" y="299" text-anchor="end">0</text><line x1="78" y1="294" x2="1053" y2="294" stroke="#d4d9e9" stroke-dasharray="3 4"/>
+<text x="53" y="272" text-anchor="end">1</text><line x1="78" y1="267" x2="1053" y2="267" stroke="#d4d9e9" stroke-dasharray="3 4"/>
+<text x="53" y="245" text-anchor="end">2</text><line x1="78" y1="240" x2="1053" y2="240" stroke="#d4d9e9" stroke-dasharray="3 4"/>
+<text x="53" y="218" text-anchor="end">3</text><line x1="78" y1="213" x2="1053" y2="213" stroke="#d4d9e9" stroke-dasharray="3 4"/>
+<text x="53" y="191" text-anchor="end">4</text><line x1="78" y1="186" x2="1053" y2="186" stroke="#d4d9e9" stroke-dasharray="3 4"/>
+<text x="53" y="164" text-anchor="end">5</text><line x1="78" y1="159" x2="1053" y2="159" stroke="#d4d9e9" stroke-dasharray="3 4"/>
+<text x="53" y="137" text-anchor="end">6</text><line x1="78" y1="132" x2="1053" y2="132" stroke="#d4d9e9" stroke-dasharray="3 4"/>
+<text x="78.0" y="319" text-anchor="middle">0m</text>
+<text x="247.6" y="319" text-anchor="middle">1m</text>
+<text x="417.1" y="319" text-anchor="middle">2m</text>
+<text x="586.7" y="319" text-anchor="middle">3m</text>
+<text x="756.3" y="319" text-anchor="middle">4m</text>
+<text x="925.8" y="319" text-anchor="middle">5m</text>
+<path d="M78.0 240 H78.0 V240 H109.1 V240 H137.3 V240 H165.6 V240 H193.9 V186 H222.1 V186 H250.4 V186 H281.5 V132 H309.7 V132 H338.0 V132 H366.3 V132 H394.5 V132 H422.8 V132 H453.9 V132 H482.1 V132 H510.4 V132 H538.7 V132 H566.9 V132 H598.0 V132 H626.3 V132 H626.3 V132 H654.5 V132 H682.8 V132 H711.0 V132 H739.3 V132 H767.6 V132 H795.8 V132 H824.1 V132 H852.3 V132 H883.4 V132 H911.7 V132 H940.0 V132 H968.2 V213 H996.5 V213 H1024.7 V213 H1053.0 V240" stroke="#6049db" fill="none" stroke-width="5" stroke-linejoin="round"/>
+<path d="M78.0 240 H78.0 V240 H109.1 V240 H137.3 V240 H165.6 V186 H193.9 V186 H222.1 V186 H250.4 V132 H281.5 V132 H309.7 V132 H338.0 V132 H366.3 V132 H394.5 V132 H422.8 V132 H453.9 V132 H482.1 V132 H510.4 V132 H538.7 V132 H566.9 V132 H598.0 V132 H626.3 V132 H626.3 V132 H654.5 V132 H682.8 V132 H711.0 V132 H739.3 V132 H767.6 V132 H795.8 V132 H824.1 V132 H852.3 V132 H883.4 V132 H911.7 V132 H940.0 V132 H968.2 V213 H996.5 V213 H1024.7 V213 H1053.0 V240" stroke="#058363" fill="none" stroke-width="2.5" stroke-dasharray="7 5"/>
+<circle cx="78.0" cy="240" r="3.5" fill="#6049db"/>
+<circle cx="78.0" cy="240" r="3.5" fill="#6049db"/>
+<circle cx="109.1" cy="240" r="3.5" fill="#6049db"/>
+<circle cx="137.3" cy="240" r="3.5" fill="#6049db"/>
+<circle cx="165.6" cy="240" r="3.5" fill="#6049db"/>
+<circle cx="193.9" cy="186" r="3.5" fill="#6049db"/>
+<circle cx="222.1" cy="186" r="3.5" fill="#6049db"/>
+<circle cx="250.4" cy="186" r="3.5" fill="#6049db"/>
+<circle cx="281.5" cy="132" r="3.5" fill="#6049db"/>
+<circle cx="309.7" cy="132" r="3.5" fill="#6049db"/>
+<circle cx="338.0" cy="132" r="3.5" fill="#6049db"/>
+<circle cx="366.3" cy="132" r="3.5" fill="#6049db"/>
+<circle cx="394.5" cy="132" r="3.5" fill="#6049db"/>
+<circle cx="422.8" cy="132" r="3.5" fill="#6049db"/>
+<circle cx="453.9" cy="132" r="3.5" fill="#6049db"/>
+<circle cx="482.1" cy="132" r="3.5" fill="#6049db"/>
+<circle cx="510.4" cy="132" r="3.5" fill="#6049db"/>
+<circle cx="538.7" cy="132" r="3.5" fill="#6049db"/>
+<circle cx="566.9" cy="132" r="3.5" fill="#6049db"/>
+<circle cx="598.0" cy="132" r="3.5" fill="#6049db"/>
+<circle cx="626.3" cy="132" r="3.5" fill="#6049db"/>
+<circle cx="626.3" cy="132" r="3.5" fill="#6049db"/>
+<circle cx="654.5" cy="132" r="3.5" fill="#6049db"/>
+<circle cx="682.8" cy="132" r="3.5" fill="#6049db"/>
+<circle cx="711.0" cy="132" r="3.5" fill="#6049db"/>
+<circle cx="739.3" cy="132" r="3.5" fill="#6049db"/>
+<circle cx="767.6" cy="132" r="3.5" fill="#6049db"/>
+<circle cx="795.8" cy="132" r="3.5" fill="#6049db"/>
+<circle cx="824.1" cy="132" r="3.5" fill="#6049db"/>
+<circle cx="852.3" cy="132" r="3.5" fill="#6049db"/>
+<circle cx="883.4" cy="132" r="3.5" fill="#6049db"/>
+<circle cx="911.7" cy="132" r="3.5" fill="#6049db"/>
+<circle cx="940.0" cy="132" r="3.5" fill="#6049db"/>
+<circle cx="968.2" cy="213" r="3.5" fill="#6049db"/>
+<circle cx="996.5" cy="213" r="3.5" fill="#6049db"/>
+<circle cx="1024.7" cy="213" r="3.5" fill="#6049db"/>
+<circle cx="1053.0" cy="240" r="3.5" fill="#6049db"/>
+<text x="35" y="352" class="small">Elapsed time from first sample · 37 observations over 345 seconds · The shaded interval includes load job startup.</text></svg>

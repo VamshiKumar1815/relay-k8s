@@ -1,0 +1,364 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Relay · Kubernetes scaling test</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        background: #f5f7fc;
+        color: #151e35;
+        font:
+          16px/1.55 -apple-system,
+          BlinkMacSystemFont,
+          "Segoe UI",
+          Arial,
+          sans-serif;
+        margin: 0;
+        font-variant-numeric: tabular-nums;
+      }
+      main,
+      nav {
+        width: min(1050px, 92%);
+        margin: auto;
+      }
+      header,
+      .panel {
+        background: white;
+        border: 1px solid #e0e4ef;
+      }
+      header {
+        border-width: 0 0 1px;
+      }
+      a {
+        color: #5342d2;
+        text-decoration: none;
+        font-weight: 600;
+      }
+      a:hover {
+        text-decoration: underline;
+      }
+      nav,
+      .brand,
+      .links,
+      footer,
+      .time,
+      .group,
+      .actions,
+      .hero {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        flex-wrap: wrap;
+      }
+      nav {
+        min-height: 68px;
+        font-size: 14px;
+      }
+      .brand {
+        color: #1e2333;
+        font-size: 23px;
+        letter-spacing: -1px;
+        gap: 8px;
+        font-weight: 750;
+      }
+      .brand svg {
+        width: 32px;
+      }
+      .hero {
+        margin: 38px 0 24px;
+      }
+      .eyebrow {
+        color: #5141ca;
+        font-size: 12px;
+        letter-spacing: 0.13em;
+        font-weight: bold;
+        margin-bottom: 9px;
+      }
+      h1,
+      h2,
+      p {
+        margin: 0;
+      }
+      h1 {
+        font-size: clamp(28px, 4.4vw, 42px);
+        line-height: 1.16;
+        letter-spacing: -1.4px;
+      }
+      .tag {
+        background: #ddf7ef;
+        color: #08684e;
+        font-size: 14px;
+        padding: 8px 16px;
+        border-radius: 22px;
+        font-weight: 600;
+      }
+      .lede {
+        max-width: 790px;
+        color: #535e78;
+      }
+      .panel {
+        border-radius: 17px;
+        margin-top: 24px;
+        padding: 26px;
+        box-shadow: 0 3px 10px #303d6804;
+      }
+      .stats {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 12px;
+        margin: 0 0 22px;
+      }
+      .stats small {
+        color: #606c84;
+        font-size: 14px;
+      }
+      .stats b {
+        display: block;
+        font-size: clamp(22px, 2.8vw, 31px);
+        font-weight: 640;
+        letter-spacing: -0.8px;
+      }
+      .chart {
+        position: relative;
+        overflow: hidden;
+        cursor: crosshair;
+      }
+      .chart img {
+        display: block;
+        max-width: 100%;
+      }
+      #marker {
+        height: 55%;
+        width: 2px;
+        top: 23.6%;
+        position: absolute;
+        background: #181e36;
+        pointer-events: none;
+      }
+      .readout {
+        padding: 18px 12px 4px;
+        color: #535e78;
+        font-size: 14px;
+      }
+      .readout b {
+        color: #17243d;
+      }
+      input[type="range"] {
+        margin: 18px 0;
+        width: 100%;
+        accent-color: #5e49dc;
+        display: block;
+        cursor: pointer;
+      }
+      #phase {
+        background: #eeeaff;
+        color: #4e35cb;
+        font-size: 12px;
+        padding: 3px 9px;
+        border-radius: 7px;
+        text-transform: capitalize;
+      }
+      .actions {
+        justify-content: start;
+        font-size: 14px;
+        margin-top: 18px;
+      }
+      h2 {
+        font-size: 19px;
+        letter-spacing: -0.45px;
+      }
+      .notes {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 28px;
+        margin-top: 30px;
+      }
+      .notes p {
+        margin-top: 6px;
+        font-size: 15px;
+        color: #535e78;
+      }
+      footer {
+        margin: 36px 0 38px;
+        border-top: 1px solid #dfe2ec;
+        padding-top: 18px;
+        font-size: 14px;
+        color: #535e78;
+      }
+      @media (max-width: 680px) {
+        .hero {
+          margin: 28px 0 12px;
+        }
+        .stats {
+          grid-template-columns: 1fr 1fr;
+          padding: 0 8px;
+          gap: 14px;
+        }
+        .panel {
+          padding: 19px 8px;
+        }
+        .notes {
+          grid-template-columns: 1fr;
+          gap: 16px;
+        }
+        .group {
+          justify-content: start;
+          gap: 10px 21px;
+        }
+        .actions {
+          padding: 0 9px;
+          gap: 8px 15px;
+        }
+        .links {
+          font-size: 13px;
+        }
+        .lede {
+          font-size: 15px;
+        }
+        .tag {
+          padding: 4px 10px;
+          font-size: 12px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <nav>
+        <a class="brand" href="../"
+          ><svg viewBox="0 0 38 38">
+            <rect width="38" height="38" rx="11" fill="#5846e5" />
+            <path d="M7 24l9-15h6l-9 15zM22 29l5-8 5 8z" fill="#cdc7ff" />
+            <path d="M13 29l12-20h6L19 29z" fill="white" /></svg
+          >Relay</a
+        >
+        <div class="links">
+          <a href="../">Dashboard</a
+          ><a href="https://github.com/VamshiKumar1815/relay-k8s">Source code</a>
+        </div>
+      </nav>
+    </header>
+    <main>
+      <div class="hero">
+        <div>
+          <div class="eyebrow">ENGINEERING CASE STUDY &nbsp; / &nbsp; K3S</div>
+          <h1>Kubernetes under load</h1>
+        </div>
+        <span class="tag">Scale-out and recovery verified</span>
+      </div>
+      <p class="lede">
+        Eight k6 users requested the release dashboard for three minutes. The API grew from 2 to 6
+        ready pods, then returned to 2 after traffic stopped. These are recorded samples from a
+        single-node K3s cluster on a GitHub Actions runner.
+      </p>
+      <section class="panel">
+        <div class="stats">
+          <div><small>Requests</small><b>25,546</b></div>
+          <div><small>HTTP failures</small><b>0</b></div>
+          <div><small>p95 latency</small><b>8.33 ms</b></div>
+          <div><small>Peak ready pods</small><b>6</b></div>
+        </div>
+        <div id="chart" class="chart">
+          <img src="hpa.svg" alt="Timeline of observed and requested API pods over the test" />
+          <div hidden id="marker"></div>
+        </div>
+        <div class="readout" id="readout" hidden>
+          <div class="time">
+            <label for="time">Explore recorded samples &nbsp; <span id="phase"></span></label
+            ><b id="elapsed"></b>
+          </div>
+          <input type="range" id="time" min="0" max="1" step="1" value="0" />
+          <div class="group" aria-live="polite">
+            <span>UTC &nbsp;<b id="utc"></b></span>
+            <span>CPU vs. request &nbsp;<b id="cpu"></b></span>
+            <span>Desired &nbsp;<b id="desired"></b></span>
+            <span>Ready &nbsp;<b id="ready"></b></span>
+          </div>
+        </div>
+        <div class="actions">
+          <a href="https://github.com/VamshiKumar1815/relay-k8s/actions/runs/51920446486"
+            >Workflow run</a
+          ><a href="hpa.csv" download>Replica CSV ↓</a><a href="cluster-k6.txt">k6 output</a
+          ><a href="hpa.svg">Full chart</a>
+        </div>
+      </section>
+      <section class="notes">
+        <div>
+          <h2>What triggered scaling?</h2>
+          <p>
+            Each API pod requested 100 millicores. The autoscaler targeted 60% average CPU
+            utilization. Metrics Server supplied pod CPU samples. Prometheus and Grafana exposed
+            request rates, errors and replica counts.
+          </p>
+        </div>
+        <div>
+          <h2>Why did recovery take time?</h2>
+          <p>
+            A 120-second stabilization window kept spare pods ready after demand fell. The test
+            tracked both desired and ready replicas so a scheduling delay could be seen separately
+            from a scaling decision.
+          </p>
+        </div>
+      </section>
+      <footer>
+        <span><a href="https://github.com/VamshiKumar1815">Vamshi Kumar</a> · DevOps portfolio</span
+        ><a href="https://github.com/VamshiKumar1815/relay-k8s/blob/main/docs/scaling.md"
+          >Reproduce this test</a
+        >
+      </footer>
+    </main>
+    <script>
+      const $ = (id) => document.getElementById(id);
+      async function explore() {
+        const response = await fetch("hpa.csv");
+        if (!response.ok) return;
+        const samples = (await response.text())
+          .trim()
+          .split(/\r?\n/)
+          .slice(1)
+          .map((line) => {
+            const [utc, phase, cpu, current, desired, ready] = line.split(",");
+            return { utc, phase, cpu, current, desired, ready, t: Date.parse(utc) };
+          });
+        const start = samples[0].t;
+        const span = samples.at(-1).t - start;
+        const slider = $("time");
+        function show() {
+          const d = samples[Number(slider.value)];
+          const time = Math.round((d.t - start) / 1000);
+          $("phase").textContent = d.phase;
+          $("elapsed").textContent =
+            Math.floor(time / 60) + "m " + String(time % 60).padStart(2, "0") + "s";
+          $("utc").textContent = d.utc.slice(11, 19);
+          $("cpu").textContent = d.cpu ? d.cpu + "%" : "—";
+          $("desired").textContent = d.desired || "—";
+          $("ready").textContent = d.ready;
+          $("marker").style.left = (78 + (975 * (d.t - start)) / span) / 11 + "%";
+        }
+        slider.max = samples.length - 1;
+        slider.value = samples.findIndex((s) => Number(s.ready) === 6);
+        slider.oninput = show;
+        $("chart").onclick = (e) => {
+          const box = $("chart").getBoundingClientRect();
+          const target = start + ((((e.clientX - box.left) * 1100) / box.width - 78) * span) / 975;
+          slider.value = samples.reduce(
+            (best, r, i) => (Math.abs(r.t - target) < Math.abs(samples[best].t - target) ? i : best),
+            0,
+          );
+          show();
+        };
+        $("readout").hidden = false;
+        $("marker").hidden = false;
+        show();
+      }
+      explore().catch(() => {
+        $("readout").hidden = true;
+      });
+    </script>
+  </body>
+</html>

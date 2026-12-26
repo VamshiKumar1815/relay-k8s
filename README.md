@@ -2,13 +2,15 @@
 
 [![Relay delivery](https://github.com/VamshiKumar1815/relay-k8s/actions/workflows/delivery.yml/badge.svg)](https://github.com/VamshiKumar1815/relay-k8s/actions/workflows/delivery.yml)
 
-**[Open interactive demo](https://vamshikumar1815.github.io/relay-k8s/)** · **[Vamshi Kumar](https://github.com/VamshiKumar1815) · DevOps portfolio** &nbsp; | &nbsp; [Architecture](#architecture) · [Test results](#measured-results) · [AWS runbook](docs/aws.md) · [Scaling lab](docs/scaling.md)
+**[Open interactive demo](https://vamshikumar1815.github.io/relay-k8s/)** · **[Explore scaling results](https://vamshikumar1815.github.io/relay-k8s/evidence/)** · **[Vamshi Kumar](https://github.com/VamshiKumar1815) · DevOps portfolio** &nbsp; | &nbsp; [Architecture](#architecture) · [Test results](#measured-results) · [AWS runbook](docs/aws.md) · [Scaling lab](docs/scaling.md)
 
 Relay answers a release engineer's first question after an incident. **What changed, when, and in which environment?** Select a day or service, filter the history by outcome, then open a release to see its commit, duration and source.
 
 The project follows a release from a Git commit to two Docker images, an ephemeral Kubernetes test, and an optional AWS rollout. The deployment script writes a release event after the new version passes its ingress check. Switch off **Include samples** to isolate recorded releases.
 
-> **Try the dashboard** · Open the [interactive demo](https://vamshikumar1815.github.io/relay-k8s/) or download [docs/index.html](docs/index.html) for offline use. The interactive preview uses synthetic data and needs no login. The full application runs with `make up`.
+**Verified on K3s** · The API scaled from **2 to 6 ready pods** under load and returned to **2** during recovery. A three-minute k6 run completed **25,546 requests** with **0 HTTP failures** and **8.33 ms p95**. [Inspect the workflow run](https://github.com/VamshiKumar1815/relay-k8s/actions/runs/51920446486).
+
+The dashboard preview uses labelled samples. The [scaling report](https://vamshikumar1815.github.io/relay-k8s/evidence/) uses recorded measurements from GitHub Actions. AWS deployment is optional.
 
 ## Architecture
 
@@ -25,6 +27,16 @@ The project follows a release from a Git commit to two Docker images, an ephemer
 
 ## Measured results
 
+### Kubernetes load and recovery
+
+![Observed scale-out and recovery on K3s](docs/evidence/hpa.svg)
+
+Eight concurrent k6 users called the NGINX Service for three minutes on a single-server K3s cluster running in GitHub Actions. The API served **141.88 requests/s** on average. The horizontal pod autoscaler requested replicas using CPU utilization. The test checked that extra pods became ready and that the original count returned after load stopped.
+
+[Inspect measurements](https://vamshikumar1815.github.io/relay-k8s/evidence/) · [Replica CSV](docs/evidence/hpa.csv) · [k6 output](docs/evidence/cluster-k6.txt) · [Test conditions](docs/verification.md)
+
+### Local baseline
+
 A 30-second k6 run sent five concurrent virtual users through **NGINX → FastAPI → PostgreSQL** on one development machine. Each request queried a 14-day window containing 203 sample deployments. The test also checked the response structure.
 
 | Requests | Failed HTTP requests | Average throughput | Median latency | p95 latency |
@@ -33,7 +45,7 @@ A 30-second k6 run sent five concurrent virtual users through **NGINX → FastAP
 
 [Raw k6 output](docs/evidence/local-k6.txt) · [Machine-readable results](docs/evidence/local-k6.json) · [Separate live Prometheus query results](docs/evidence/local-prometheus.json) · [Method and limits](docs/verification.md)
 
-These measurements used native processes on loopback. Cluster scaling is evaluated independently with `make scale` or **Actions → Relay delivery → Run workflow → exercise_hpa**. Check the resulting `hpa.csv` for observed replica counts. The configured 2–6 range describes the policy.
+The local baseline used native processes on loopback. The two tests use different load profiles and environments. Re-run the cluster experiment with `make scale` or **Actions → Relay delivery → Run workflow → exercise_hpa**.
 
 ## Run locally
 
