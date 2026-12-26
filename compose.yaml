@@ -1,0 +1,51 @@
+name: relay
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: relay
+      POSTGRES_DB: relay
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Run make init first}
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U relay -d relay"]
+      interval: 3s
+      timeout: 2s
+      retries: 20
+    networks: [data]
+  api:
+    build: ./api
+    image: relay-api:local
+    environment:
+      PGHOST: db
+      PGDATABASE: relay
+      PGUSER: relay
+      PGPASSWORD: ${POSTGRES_PASSWORD:?Run make init first}
+      SEED_DEMO: "true"
+      ALLOW_MANUAL: "true"
+    depends_on:
+      db: {condition: service_healthy}
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://127.0.0.1:8000/readyz',timeout=3)"]
+      interval: 5s
+      timeout: 4s
+      retries: 20
+    read_only: true
+    cap_drop: [ALL]
+    networks: [front, data]
+  web:
+    build: ./web
+    image: relay-web:local
+    depends_on:
+      api: {condition: service_healthy}
+    ports: ["127.0.0.1:8080:8080"]
+    read_only: true
+    tmpfs: [/tmp]
+    cap_drop: [ALL]
+    networks: [front]
+networks:
+  front: {}
+  data: {internal: true}
+volumes:
+  db-data: {}

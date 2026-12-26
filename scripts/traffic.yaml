@@ -1,0 +1,38 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: relay-traffic
+  namespace: relay
+spec:
+  backoffLimit: 0
+  activeDeadlineSeconds: 330
+  ttlSecondsAfterFinished: 900
+  template:
+    metadata:
+      labels: {app: traffic}
+    spec:
+      restartPolicy: Never
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 12345
+        seccompProfile: {type: RuntimeDefault}
+      containers:
+        - name: k6
+          image: grafana/k6:1.4.2
+          args: ["run", "--quiet", "--no-usage-report", "/test/load.js"]
+          env:
+            - {name: BASE_URL, value: "http://web"}
+            - {name: VUS, value: "8"}
+            - {name: DURATION, value: "3m"}
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities: {drop: [ALL]}
+          resources:
+            requests: {cpu: 100m, memory: 96Mi}
+            limits: {cpu: 400m, memory: 256Mi}
+          volumeMounts:
+            - {name: test, mountPath: /test, readOnly: true}
+      volumes:
+        - name: test
+          configMap: {name: relay-traffic}

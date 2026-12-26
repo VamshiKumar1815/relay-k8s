@@ -1,0 +1,30 @@
+{
+  "scope": "Native local validation. Single API process, 2s scrape interval, 3 VUs for 12s. This is a separate run from the 30-second k6 baseline.",
+  "queries": [
+    {
+      "promql": "up{job=\"relay-api\"}",
+      "unix_time": 1798272478.512,
+      "value": "1"
+    },
+    {
+      "promql": "sum(relay_requests_total{status=\"200\"})",
+      "unix_time": 1798272478.516,
+      "value": "501"
+    },
+    {
+      "promql": "sum(rate(relay_requests_total[1m]))",
+      "unix_time": 1798272478.518,
+      "value": "8.966485778888494"
+    },
+    {
+      "promql": "histogram_quantile(0.95, sum by (le) (rate(relay_request_duration_seconds_bucket[2m])))",
+      "unix_time": 1798272478.522,
+      "value": "0.038942571796932016"
+    },
+    {
+      "promql": "rate(process_cpu_seconds_total{job=\"relay-api\"}[1m])",
+      "unix_time": 1798272478.524,
+      "value": "0.12042814046003977"
+    }
+  ]
+}

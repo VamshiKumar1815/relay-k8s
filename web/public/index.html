@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Relay · Deployment overview</title>
+    <link rel="icon" href="logo.svg" />
+    <link rel="stylesheet" href="style.css" />
+    <script defer src="app.js"></script>
+  </head>
+  <body>
+    <header>
+      <div class="wrap top">
+        <a class="brand" href="#overview"><img alt="" src="logo.svg" />Relay</a>
+        <nav aria-label="Views">
+          <a href="#overview" id="overviewNav"><i data-icon="grid"></i>Overview</a>
+          <a href="#history" id="historyNav"><i data-icon="clock"></i>History</a>
+        </nav>
+        <div class="system">
+          <span id="connection" role="status">Connecting</span>
+          <button class="bare" id="refresh" aria-label="Refresh data" title="Refresh data">
+            <i data-icon="sync"></i>
+          </button>
+          <button id="about" aria-label="About this project" title="About this project">VK</button>
+        </div>
+      </div>
+    </header>
+    <main class="wrap">
+      <section class="toolbar">
+        <div>
+          <h1 id="title">Deployment overview</h1>
+          <div class="meta">
+            <label class="toggle"
+              ><input type="checkbox" id="samples" checked /><span></span>Include samples</label
+            >
+            <span id="updated"></span>
+          </div>
+        </div>
+        <div class="tools">
+          <label class="select"
+            ><i data-icon="layers"></i
+            ><select id="environment" aria-label="Environment">
+              <option value="">All environments</option>
+              <option value="production">Production</option>
+              <option value="staging">Staging</option></select
+            ><i data-icon="down"></i
+          ></label>
+          <label class="select"
+            ><i data-icon="calendar"></i
+            ><select id="days" aria-label="Time range">
+              <option value="7">Last 7 days</option>
+              <option selected value="14">Last 14 days</option>
+              <option value="30">Last 30 days</option></select
+            ><i data-icon="down"></i
+          ></label>
+          <button class="primary" id="add" hidden><i data-icon="plus"></i>Log deployment</button>
+          <button class="primary" id="export" hidden><i data-icon="export"></i>Export CSV</button>
+        </div>
+      </section>
+      <div id="notice" role="alert" hidden></div>
+      <div id="overview">
+        <div class="stats" id="kpis"></div>
+        <section class="charts">
+          <article class="card">
+            <div class="cardhead">
+              <h2>Deployment activity</h2>
+              <div class="legend">
+                <span>Successful</span><span>Failed</span><span>Rolled back</span>
+              </div>
+            </div>
+            <div id="chart" aria-label="Daily outcomes in UTC"></div>
+          </article>
+          <article class="card">
+            <div class="cardhead">
+              <h2>By service</h2>
+              <span class="sub" id="serviceCount"></span>
+            </div>
+            <div id="services"></div>
+          </article>
+        </section>
+      </div>
+      <section class="card history">
+        <div class="cardhead">
+          <h2 id="tableTitle">Recent deployments</h2>
+          <button class="bare link" id="all">View history<i data-icon="arrow"></i></button>
+          <div id="searchTools" hidden>
+            <label class="search"
+              ><i data-icon="search"></i
+              ><input
+                type="search"
+                id="query"
+                aria-label="Search deployments"
+                placeholder="Service or commit"
+            /></label>
+            <label class="select"
+              ><select id="result" aria-label="Outcome">
+                <option value="">All outcomes</option>
+                <option value="success">Successful</option>
+                <option value="failed">Failed</option>
+                <option value="rolled_back">Rolled back</option></select
+              ><i data-icon="down"></i
+            ></label>
+          </div>
+        </div>
+        <div class="scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>Service</th>
+                <th>Status</th>
+                <th>Environment</th>
+                <th>Commit</th>
+                <th>Duration</th>
+                <th>Deployed</th>
+                <th aria-label="Details"></th>
+              </tr>
+            </thead>
+            <tbody id="rows"></tbody>
+          </table>
+        </div>
+        <div id="pages" hidden>
+          <span></span><button id="prev">Previous</button><button id="next">Next</button>
+        </div>
+      </section>
+      <footer>
+        <span>Relay <b> / </b> Release tracker</span><span id="source"></span>
+      </footer>
+    </main>
+    <dialog id="newEvent">
+      <div class="cardhead">
+        <h2>Log deployment</h2>
+        <button class="bare close" aria-label="Close"><i data-icon="x"></i></button>
+      </div>
+      <form id="entry">
+        <label
+          >Service<input
+            name="service"
+            placeholder="api-gateway"
+            required
+            pattern="[a-z][a-z0-9\-]{0,39}"
+            maxlength="40"
+            title="Lowercase letters, digits and hyphens, starting with a letter"
+        /></label>
+        <label
+          >Commit SHA<input
+            name="revision"
+            placeholder="a360afd"
+            required
+            pattern="[a-f0-9]{7,40}"
+            maxlength="40"
+            title="7–40 lowercase hexadecimal characters"
+        /></label>
+        <label
+          >Environment<select name="environment">
+            <option value="production">Production</option>
+            <option value="staging">Staging</option>
+          </select></label
+        >
+        <label
+          >Outcome<select name="status">
+            <option value="success">Successful</option>
+            <option value="failed">Failed</option>
+            <option value="rolled_back">Rolled back</option>
+          </select></label
+        >
+        <label
+          >Duration in seconds<input
+            name="duration_s"
+            type="number"
+            min="1"
+            max="86400"
+            required
+            placeholder="125"
+        /></label>
+        <span role="alert" id="problem"></span>
+        <button class="primary" type="submit">Save deployment</button>
+      </form>
+    </dialog>
+    <dialog id="details">
+      <div class="cardhead">
+        <h2 id="detailTitle"></h2>
+        <button class="bare close" aria-label="Close"><i data-icon="x"></i></button>
+      </div>
+      <div id="detailBody"></div>
+    </dialog>
+  </body>
+</html>

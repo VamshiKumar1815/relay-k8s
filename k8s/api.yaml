@@ -1,0 +1,94 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: api
+spec:
+  selector: {app: api}
+  ports: [{port: 8000, name: http}]
+---
+# A records for every ready pod let Prometheus scrape each counter independently.
+apiVersion: v1
+kind: Service
+metadata:
+  name: api-metrics
+spec:
+  clusterIP: None
+  selector: {app: api}
+  ports: [{port: 8000, name: metrics}]
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: api
+spec:
+  # HPA owns replicas. Reapplying a release must not reset the scale.
+  revisionHistoryLimit: 3
+  strategy:
+    rollingUpdate: {maxSurge: 1, maxUnavailable: 0}
+  selector:
+    matchLabels: {app: api}
+  template:
+    metadata:
+      labels: {app: api}
+    spec:
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        seccompProfile: {type: RuntimeDefault}
+      containers:
+        - name: api
+          image: relay-api:local
+          imagePullPolicy: Never
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities: {drop: [ALL]}
+            readOnlyRootFilesystem: true
+          env:
+            - {name: PGHOST, value: db}
+            - {name: PGDATABASE, value: relay}
+            - {name: PGUSER, value: relay}
+            - name: PGPASSWORD
+              valueFrom: {secretKeyRef: {name: credentials, key: db-user}}
+            - {name: SEED_DEMO, value: "true"}
+            - {name: ALLOW_MANUAL, value: "false"}
+          ports: [{containerPort: 8000, name: http}]
+          startupProbe:
+            httpGet: {path: /livez, port: http}
+            periodSeconds: 3
+            failureThreshold: 30
+          readinessProbe:
+            httpGet: {path: /readyz, port: http}
+            periodSeconds: 5
+            timeoutSeconds: 4
+          livenessProbe:
+            httpGet: {path: /livez, port: http}
+            periodSeconds: 15
+            timeoutSeconds: 5
+            failureThreshold: 4
+          resources:
+            requests: {cpu: 100m, memory: 96Mi}
+            limits: {cpu: 450m, memory: 256Mi}
+---
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: api
+spec:
+  scaleTargetRef: {apiVersion: apps/v1, kind: Deployment, name: api}
+  minReplicas: 2
+  maxReplicas: 6
+  metrics:
+    - type: Resource
+      resource:
+        name: cpu
+        target: {type: Utilization, averageUtilization: 60}
+  behavior:
+    scaleUp:
+      stabilizationWindowSeconds: 0
+      policies:
+        - {type: Pods, value: 2, periodSeconds: 30}
+    scaleDown:
+      stabilizationWindowSeconds: 120
+      policies:
+        - {type: Percent, value: 50, periodSeconds: 30}

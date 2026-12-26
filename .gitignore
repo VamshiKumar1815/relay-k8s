@@ -1,0 +1,24 @@
+# Runtime data and credentials
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.kubeconfig
+**/.terraform/
+*.tfstate*
+*.tfvars
+!infra/example.tfvars
+*.tfplan
+crash*.log
+# Local tooling
+*.pyc
+__pycache__/
+.venv/
+.pytest_cache/
+.ruff_cache/
+.DS_Store
+/evidence/
+dist/
+*.tgz
+*.zip

@@ -1,0 +1,65 @@
+apiVersion: v1
+kind: ServiceAccount
+metadata: {name: state-metrics}
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata: {name: state-metrics}
+rules:
+  - apiGroups: [apps]
+    resources: [deployments]
+    verbs: [list, watch]
+  - apiGroups: [autoscaling]
+    resources: [horizontalpodautoscalers]
+    verbs: [list, watch]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata: {name: state-metrics}
+subjects:
+  - kind: ServiceAccount
+    name: state-metrics
+    namespace: relay
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: state-metrics
+---
+apiVersion: v1
+kind: Service
+metadata: {name: state-metrics}
+spec:
+  selector: {app: state-metrics}
+  ports: [{name: http, port: 8080}]
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: state-metrics}
+spec:
+  replicas: 1
+  selector:
+    matchLabels: {app: state-metrics}
+  template:
+    metadata:
+      labels: {app: state-metrics}
+    spec:
+      serviceAccountName: state-metrics
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 65534
+        seccompProfile: {type: RuntimeDefault}
+      containers:
+        - name: state-metrics
+          image: registry.k8s.io/kube-state-metrics/kube-state-metrics:v2.21.0
+          args: ["--namespaces=relay", "--resources=deployments,horizontalpodautoscalers"]
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities: {drop: [ALL]}
+          ports: [{containerPort: 8080, name: metrics}]
+          readinessProbe:
+            httpGet: {path: /readyz, port: 8081}
+            periodSeconds: 10
+          resources:
+            requests: {cpu: 30m, memory: 48Mi}
+            limits: {cpu: 150m, memory: 128Mi}

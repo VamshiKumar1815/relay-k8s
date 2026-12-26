@@ -1,0 +1,10 @@
+#!/usr/bin/env bash
+set -euo pipefail
+systemctl enable --now amazon-ssm-agent
+dnf install -y iptables-nft gzip tar openssl
+command -v aws >/dev/null || dnf install -y awscli2
+export INSTALL_K3S_VERSION='${version}'
+curl --retry 5 -fsSL "https://raw.githubusercontent.com/k3s-io/k3s/$INSTALL_K3S_VERSION/install.sh" -o /root/install-k3s.sh
+sh /root/install-k3s.sh server --secrets-encryption --write-kubeconfig-mode=600
+/usr/local/bin/k3s kubectl wait --for=condition=Ready node --all --timeout=240s
+touch /var/lib/relay-ready

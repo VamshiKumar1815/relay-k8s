@@ -1,0 +1,7 @@
+apiVersion: 1
+providers:
+  - name: Relay
+    type: file
+    updateIntervalSeconds: 30
+    options:
+      path: /etc/relay

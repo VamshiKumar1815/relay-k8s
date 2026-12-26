@@ -1,0 +1,60 @@
+<svg viewBox="0 0 1100 480" width="1100" height="480" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="t d">
+ <title id="t">Relay deployment architecture</title>
+ <desc id="d">GitHub Actions delivers the tested release through Amazon S3 and Systems Manager to K3s on EC2. Clients enter through Traefik. NGINX calls FastAPI, which uses PostgreSQL. Metrics Server drives HPA. Prometheus collects metrics for Grafana.</desc>
+ <defs>
+   <marker id="arrow" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0 0L6 3L0 6Z" fill="#8f9bbe"/></marker>
+   <marker id="green" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0 0L6 3L0 6Z" fill="#50d2ae"/></marker>
+   <style>
+    text {font-family:Inter,Arial,sans-serif;fill:#f5f7ff}
+    .big {font-size:23px;font-weight:700;letter-spacing:-.45px}
+    .head {font-size:20px;font-weight:600}
+    .minor {font-size:16px;fill:#c3cbe0}
+    .label {font-size:13px;letter-spacing:1.65px;font-weight:bold;fill:#ada4ff}
+    .card {fill:#202a45;stroke:#3a4766}
+    .line {stroke:#8f9bbe;stroke-width:2;fill:none;marker-end:url(#arrow)}
+    .ctrl {stroke:#50d2ae;stroke-width:2;fill:none;marker-end:url(#green)}
+   </style>
+ </defs>
+ <rect width="1100" height="480" rx="18" fill="#10162b"/>
+ <rect x="30" y="25" width="39" height="39" rx="11" fill="#6455ed"/>
+ <path d="M37 49l9-15h6l-9 15zM52 54l5-8 5 8z" fill="#cdc7ff"/>
+ <path d="M43 54l12-20h6L49 54z" fill="#fff"/>
+ <text x="82" y="52" class="big">Relay</text>
+ <text x="183" y="50" class="label">DELIVERY</text>
+ <text x="312" y="50" class="head">GitHub Actions</text>
+ <path class="line" d="M473 44h45"/>
+ <text x="538" y="50" class="head">Private S3 bundle</text>
+ <path class="line" d="M715 44h46"/>
+ <text x="781" y="50" class="head">AWS Systems Manager</text>
+ <path class="line" d="M890 64v30"/>
+ <rect x="207" y="96" width="862" height="350" rx="16" fill="#161f37" stroke="#4b5678" stroke-dasharray="7 6"/>
+ <text x="236" y="130" class="label">TERRAFORM   /   ONE EC2 INSTANCE   /   K3S</text>
+ <text x="39" y="228" class="head">Browser</text>
+ <text x="39" y="253" class="minor">Traefik ingress</text>
+ <path class="line" d="M157 232h78"/>
+ <rect class="card" x="237" y="163" width="202" height="132" rx="11"/>
+ <text x="258" y="192" class="label">01   WEB</text>
+ <text x="258" y="231" class="big">NGINX</text>
+ <text x="258" y="260" class="minor">UI + API proxy</text>
+ <path class="line" d="M440 232h79"/>
+ <rect x="521" y="163" width="231" height="132" rx="11" fill="#302a65" stroke="#8879f9"/>
+ <text x="542" y="192" class="label" style="fill:#cac3ff">02   APPLICATION</text>
+ <text x="542" y="231" class="big">FastAPI</text>
+ <text x="542" y="260" class="minor">2–6 pods · 60% CPU</text>
+ <path class="line" d="M753 232h75"/>
+ <rect class="card" x="830" y="163" width="207" height="132" rx="11"/>
+ <text x="851" y="192" class="label">03   DATA</text>
+ <text x="851" y="231" class="big">PostgreSQL</text>
+ <text x="851" y="260" class="minor">StatefulSet + PVC</text>
+ <rect class="card" x="237" y="345" width="202" height="70" rx="11"/>
+ <text x="258" y="387" class="head">Metrics Server</text>
+ <path class="ctrl" d="M440 380h79"/>
+ <rect x="521" y="345" width="158" height="70" rx="11" fill="#163b3e" stroke="#409484"/>
+ <text x="600" y="387" class="head" text-anchor="middle" style="fill:#7aefce">HPA</text>
+ <path class="ctrl" d="M600 344v-47"/>
+ <path class="line" d="M699 296v23h188v24"/>
+ <rect class="card" x="739" y="345" width="298" height="70" rx="11"/>
+ <text x="762" y="387" class="head">Prometheus</text>
+ <path class="line" d="M886 380h31"/>
+ <text x="930" y="387" class="head">Grafana</text>
+</svg>

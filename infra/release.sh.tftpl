@@ -1,0 +1,23 @@
+#!/bin/bash
+set -euo pipefail
+export PATH="/usr/local/bin:$PATH"
+export AWS_DEFAULT_REGION='${region}'
+for _ in {1..60}; do
+  test -f /var/lib/relay-ready && break
+  sleep 5
+done
+test -f /var/lib/relay-ready || { echo "Check cloud-init-output.log on the instance"; exit 1; }
+exec 9>/var/lock/relay-release.lock
+flock -n 9 || { echo "Another deployment is in progress"; exit 1; }
+work=$(mktemp -d)
+trap 'rm -rf "$work"' EXIT
+cd "$work"
+release='{{ Release }}'
+aws s3 cp 's3://${bucket}/releases/'"$release.tgz" bundle.tgz --only-show-errors
+echo '{{ Digest }}  bundle.tgz' | sha256sum --check -
+tar -xzf bundle.tgz
+k3s ctr images import images.tar
+export KUBECONFIG=/etc/rancher/k3s/k3s.yaml
+RECORD_RELEASE=true bash scripts/install.sh "$release"
+mkdir -p /opt/relay/scripts
+cp scripts/scale.sh scripts/load.js scripts/traffic.yaml /opt/relay/scripts/

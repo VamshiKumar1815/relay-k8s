@@ -1,0 +1,22 @@
+groups:
+  - name: relay
+    rules:
+      - alert: RelayUnavailable
+        expr: (sum(up{job="relay-api"}) or vector(0)) < 1
+        for: 1m
+        labels: {severity: critical}
+        annotations:
+          summary: No Relay API target is responding
+          description: Check the database, ready endpoints and API logs.
+      - alert: RelayErrorRate
+        expr: sum(rate(relay_requests_total{status=~"5.."}[2m])) / clamp_min(sum(rate(relay_requests_total[2m])), 0.001) > 0.02
+        for: 2m
+        labels: {severity: warning}
+        annotations:
+          summary: More than 2% of Relay requests returned a server error
+      - alert: RelayAtCapacity
+        expr: kube_horizontalpodautoscaler_status_desired_replicas{horizontalpodautoscaler="api",namespace="relay"} >= 6
+        for: 5m
+        labels: {severity: warning}
+        annotations:
+          summary: Relay has requested the maximum number of API pods for five minutes
