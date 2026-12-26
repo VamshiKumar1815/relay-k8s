@@ -3,6 +3,7 @@ name: Relay delivery
 on:
   push:
     branches: [main]
+    paths-ignore: ["docs/**", "**.md"]
   pull_request:
   workflow_dispatch:
     inputs:
@@ -105,7 +106,7 @@ jobs:
           python scripts/smoke.py --read-only
           bash scripts/verify-monitoring.sh
       - name: Verify HPA under sustained load
-        if: inputs.exercise_hpa == true
+        if: github.event_name == 'push' || inputs.exercise_hpa == true
         run: bash scripts/scale.sh
       - name: Save cluster diagnostics
         if: always()

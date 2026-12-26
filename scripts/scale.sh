@@ -28,7 +28,6 @@ if [[ "$ready" != "$minimum" || "$desired" != "$minimum" || -z "$cpu" ]]; then
 fi
 k create configmap relay-traffic --from-file=scripts/load.js --dry-run=client -o yaml | k apply -f -
 k create -f scripts/traffic.yaml
-# shellcheck disable=SC2329
 collect() {
   k logs job/relay-traffic > "$out/k6.txt" 2>&1 || true
   k describe hpa api > "$out/hpa.txt" 2>&1 || true
@@ -52,6 +51,8 @@ k logs job/relay-traffic
 for _ in {1..42}; do
   sample cooldown
   if [[ "$ready" == "$minimum" && "$desired" == "$minimum" && -n "$cpu" ]]; then
+    trap - EXIT
+    collect
     echo "Verified $minimum → $peak → $ready ready API pods."
     exit 0
   fi
